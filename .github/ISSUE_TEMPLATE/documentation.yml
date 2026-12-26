@@ -1,0 +1,77 @@
+name: Documentation
+description: Report unclear, incorrect, or missing project documentation.
+title: "[Docs]: "
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the project is the documentation about?
+      options:
+        - vision
+        - voice
+        - triage
+        - handoff
+        - setup
+        - docs
+      default: 5
+    validations:
+      required: true
+  - type: input
+    id: documentation-location
+    attributes:
+      label: Documentation location
+      description: Link the page or give its repository path.
+      placeholder: "e.g. docs/SETUP-GUIDE.md"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: If relevant, include operating system, browser/device, and whether this is local or self-hosted.
+      placeholder: "e.g. Local demo, Ubuntu 24.04, Firefox"
+    validations:
+      required: false
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js version
+      placeholder: "e.g. v24.x, or not installed"
+    validations:
+      required: false
+  - type: input
+    id: pnpm-version
+    attributes:
+      label: pnpm version
+      placeholder: "e.g. 10.x, or not installed"
+    validations:
+      required: false
+  - type: textarea
+    id: current-content
+    attributes:
+      label: Current content or issue
+      description: Quote only the relevant non-sensitive wording, or describe what is missing.
+    validations:
+      required: true
+  - type: textarea
+    id: expected-content
+    attributes:
+      label: Expected content
+      description: What should the documentation explain instead?
+    validations:
+      required: true
+  - type: textarea
+    id: safety-impact
+    attributes:
+      label: Safety and privacy impact
+      description: Note whether unclear guidance could affect setup, triage, or handoff. Never include patient data, credentials, API keys, or other secrets.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy-confirmation
+    attributes:
+      label: Safety and privacy confirmation
+      options:
+        - label: I confirm this report contains no patient data, credentials, API keys, or other secrets.
+          required: true
