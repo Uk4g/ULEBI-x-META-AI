@@ -12,9 +12,9 @@ for this repository using the **Report a vulnerability** option. Do not report
 security issues in public GitHub issues, pull requests, or discussions.
 
 Do not include patient data, other sensitive personal information, credentials,
-API keys, access tokens, or other secrets in GitHub issues or public reports.
-Share only the minimum technical details needed to describe the issue through
-the private advisory.
+API keys, access tokens, or other secrets in any GitHub report, including a
+private Security Advisory. Share only sanitized technical details needed to
+describe the issue.
 
 ## Rotating an Exposed Secret
 
