@@ -11,19 +11,31 @@ video-only; voice goes through the voice section's mic or audio file.
 
 Ulebi is a Next.js 16 + Payload app. It needs Node 24+ and pnpm 9–11.
 
+The hosted website prototype uses simulated, fictional vision and voice inputs.
+This runnable app is a separate earlier prototype: it accepts webcam, video,
+and audio input but sends analysis to hosted Meta Model API services. Neither
+implements the intended local YOLO-Pose + ST-GCN++ and Whisper design.
+
 ## First run
 
 ```bash
 cd app
+cp .env.example .env
+# Edit .env: set PAYLOAD_SECRET and an absolute DATABASE_URL on persistent storage.
 pnpm install
+
+# The Payload migration CLI does not load .env automatically.
+set -a
+. ./.env
+set +a
 pnpm payload migrate   # first run only — creates the tables
 pnpm dev               # first admin at /admin
 ```
 
 Notes:
 
-- `pnpm payload migrate` does not read `.env` — export `PAYLOAD_SECRET` and an
-  absolute `DATABASE_URL` in the shell first (sourcing `.env` works).
+- Copy `.env.example` to `.env` before editing it. The sample contains safe
+  placeholders; never commit `.env` or a real API key.
 - The included SQLite file does not survive an ephemeral host. Use a host with a
   persistent disk (a VPS, or Railway with a volume mounted at the database path).
   There is NO Postgres adapter in this code — the earlier "Postgres swap" note was

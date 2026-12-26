@@ -60,18 +60,23 @@ on the billing page first, then create the key, then paste it in Step 5.
 ```bash
 git clone <your-repo-url>
 cd app
+cp .env.example .env
 pnpm install
 ```
 
-Then set the environment. The app needs two secrets in the shell (the Payload
-CLI does not read `.env` files, so export them — sourcing a `.env` file works
-too):
+Edit `.env` before continuing. Set `PAYLOAD_SECRET` to the output of
+`openssl rand -hex 32`, and set `DATABASE_URL` to an absolute path on persistent
+storage. Set `NEXT_PUBLIC_SITE_URL` and `PORT` for your deployment. Add
+`MODEL_API_KEY` here if you want to configure the hosted Meta APIs by environment
+instead of through the app's AI settings. Never commit `.env` or a real key.
+
+The Payload CLI does not load `.env` automatically, so load it into the shell
+before the first migration:
 
 ```bash
-export PAYLOAD_SECRET="$(openssl rand -hex 32)"
-export DATABASE_URL="file:$PWD/wardni.db"   # absolute path, on a persistent disk
-export NEXT_PUBLIC_SITE_URL="https://app.your-domain.example"
-export PORT=3000
+set -a
+. ./.env
+set +a
 ```
 
 First run only, create the database:
