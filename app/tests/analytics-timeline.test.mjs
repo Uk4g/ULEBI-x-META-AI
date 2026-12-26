@@ -4,6 +4,17 @@ import { load } from './helpers.mjs'
 
 const analytics = load('analytics')
 
+test('token parsers return zero for empty, malformed, and non-model event counts', () => {
+  const zero = { inputTokens: 0, outputTokens: 0, totalTokens: 0 }
+  for (const tokens of [undefined, null, '', 'not-a-number', 'rules', 'hardware', '—', '0']) {
+    assert.deepEqual(analytics.parseTokensFromEvent({ tokens }), zero, String(tokens))
+  }
+  assert.deepEqual(analytics.parseTokensFromEvent({ tokens: '900', engine: 'rules' }), zero)
+  assert.deepEqual(analytics.parseTokensFromApiLog({ totalTokens: 0 }), zero)
+  assert.deepEqual(analytics.parseTokensFromApiLog({ totalTokens: 'unknown' }), zero)
+  assert.deepEqual(analytics.buildTelemetryStream([], []), [])
+})
+
 test('computeUsageSummary aggregates real token counts, costs, and budget threshold alerts across all 4 Meta models', () => {
   const nowMs = Date.parse('2026-11-03T16:00:00Z')
   const events = [
@@ -177,6 +188,26 @@ test('replayStateAtSecond reconstructs exact room statuses and active nurse call
   assert.equal(s3.activeCalls[0].assignedNurseName, 'Nurse Karim')
   assert.equal(s3.activeCalls[0].stepIndex, 2)
   assert.equal(s3.activeCalls[0].remainingSec, 25)
+})
+
+test('replay keeps input order for events with identical timestamps', () => {
+  const at = '2026-11-03T15:00:10Z'
+  const events = [
+    { id: 'first', room: 'r1', source: 'VOICE', level: 'YELLOW', headline: 'First report', createdAt: at },
+    { id: 'second', room: 'r1', source: 'VOICE', level: 'RED', headline: 'Second report', createdAt: at },
+  ]
+  const state = analytics.replayStateAtSecond({
+    rooms: [{ id: 'r1', name: 'Room 204', latestBySource: {}, clearedAt: null }],
+    events,
+    escalations: [],
+    nurses: [],
+    apiLogs: [],
+    targetMs: Date.parse(at),
+  })
+
+  assert.deepEqual(state.eventsUpToSecond.map((event) => event.id), ['first', 'second'])
+  assert.equal(state.rooms[0].latestBySource.VOICE.id, 'first')
+  assert.equal(state.rooms[0].level, 'YELLOW')
 })
 
 test('answerWardQuestion provides grounded clinical answers and timeline timestamps', () => {
