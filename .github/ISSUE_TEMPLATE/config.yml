@@ -1,0 +1,14 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Setup guide
+    about: Read the setup instructions for the prototype.
+    url: https://github.com/Uk4g/ULEBI-x-META-AI/blob/main/docs/SETUP-GUIDE.md
+  - name: Project architecture
+    about: Review the system sections and safety boundaries.
+    url: https://github.com/Uk4g/ULEBI-x-META-AI/blob/main/docs/ARCHITECTURE.md
+  - name: How the prototype works
+    about: Read the project workflow and prototype scope.
+    url: https://github.com/Uk4g/ULEBI-x-META-AI/blob/main/docs/HOW-IT-WORKS.md
+  - name: Meta models
+    about: Read how the prototype uses Meta models.
+    url: https://github.com/Uk4g/ULEBI-x-META-AI/blob/main/docs/MODELS.md

@@ -1,0 +1,77 @@
+name: Bug report
+description: Report a problem in the hospital night-shift prototype.
+title: "[Bug]: "
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      description: Which part of the prototype is affected?
+      options:
+        - vision
+        - voice
+        - triage
+        - handoff
+        - setup
+        - docs
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Include operating system, browser/device, and whether this is local or self-hosted.
+      placeholder: "e.g. Local demo, Ubuntu 24.04, Firefox"
+    validations:
+      required: true
+  - type: input
+    id: node-version
+    attributes:
+      label: Node.js version
+      placeholder: "e.g. v24.x, or not installed"
+    validations:
+      required: false
+  - type: input
+    id: pnpm-version
+    attributes:
+      label: pnpm version
+      placeholder: "e.g. 10.x, or not installed"
+    validations:
+      required: false
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Use the fictional/demo setup only. Include the action and what happens at each step.
+      placeholder: "1. Open...\n2. Select...\n3. Observe..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      placeholder: What should happen?
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      placeholder: What happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: safety-impact
+    attributes:
+      label: Safety and privacy impact
+      description: Could this affect a simulated triage priority, alert, or handoff, or expose information? Never include patient data, credentials, API keys, or other secrets.
+      placeholder: Describe the possible impact using fictional/demo details only.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy-confirmation
+    attributes:
+      label: Safety and privacy confirmation
+      options:
+        - label: I confirm this report contains no patient data, credentials, API keys, or other secrets.
+          required: true
