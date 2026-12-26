@@ -59,12 +59,13 @@ function collectEnvExamples(directory) {
 }
 
 function stripCode(line, fenceState) {
-  const fenceMatch = line.match(/^\s{0,3}(`{3,}|~{3,})/);
+  const fenceMatch = line.match(/^\s{0,3}(`{3,}|~{3,})(.*)$/);
   if (fenceState.marker) {
     if (
       fenceMatch &&
       fenceMatch[1][0] === fenceState.marker[0] &&
-      fenceMatch[1].length >= fenceState.marker.length
+      fenceMatch[1].length >= fenceState.marker.length &&
+      /^[ \t]*$/.test(fenceMatch[2])
     ) {
       fenceState.marker = null;
     }
@@ -74,6 +75,7 @@ function stripCode(line, fenceState) {
     fenceState.marker = fenceMatch[1];
     return "";
   }
+  if (/^(?: {4}|\t)/.test(line)) return "";
   return line.replace(/(^|[^\\])(`+).*?\2/g, "$1");
 }
 
@@ -132,6 +134,12 @@ function markdownDestinations(line) {
 
   for (let index = 0; index < line.length; index += 1) {
     if (line[index] !== "]") continue;
+    let backslashCount = 0;
+    for (let previous = index - 1; previous >= 0 && line[previous] === "\\"; previous -= 1) {
+      backslashCount += 1;
+    }
+    if (backslashCount % 2 === 1) continue;
+
     let openParen = index + 1;
     while (/\s/.test(line[openParen] ?? "")) openParen += 1;
     if (line[openParen] !== "(") continue;
@@ -152,10 +160,27 @@ function checkMarkdownLinks(errors) {
   for (const file of new Set(markdownFiles)) {
     if (!fs.existsSync(file) || !fs.statSync(file).isFile()) continue;
     const fenceState = { marker: null };
+    let pendingReferenceDefinition = false;
     const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
     lines.forEach((sourceLine, index) => {
       const line = stripCode(sourceLine, fenceState);
-      for (const rawDestination of markdownDestinations(line)) {
+      if (!line.trim()) return;
+
+      const destinations = markdownDestinations(line);
+      if (pendingReferenceDefinition) {
+        if (/^\s+\S/.test(line)) {
+          const continuationDestination = parseBareDestination(line, 0);
+          if (continuationDestination) destinations.unshift(continuationDestination);
+        }
+        pendingReferenceDefinition = false;
+      }
+
+      const referenceDefinition = line.match(/^\s{0,3}\[[^\]]+\]:\s*(.*)$/);
+      if (referenceDefinition && !referenceDefinition[1].trim()) {
+        pendingReferenceDefinition = true;
+      }
+
+      for (const rawDestination of destinations) {
         const destination = rawDestination.replace(/\\([\\`*_{}[\]()#+.!|>~-])/g, "$1");
         if (
           !destination ||
@@ -184,17 +209,18 @@ function checkMarkdownLinks(errors) {
           pathFromRoot !== ".." &&
           !pathFromRoot.startsWith(`..${path.sep}`) &&
           !path.isAbsolute(pathFromRoot);
-        let isFile = false;
+        let isResolvedDestination = false;
         if (staysInRepository) {
           try {
-            isFile = fs.statSync(target).isFile();
+            const targetStat = fs.statSync(target);
+            isResolvedDestination = targetStat.isFile() || targetStat.isDirectory();
           } catch {
             // Report missing and inaccessible targets uniformly as unresolved links.
           }
         }
-        if (!isFile) {
+        if (!isResolvedDestination) {
           errors.push(
-            `${relativePath(file)}:${index + 1}: relative link "${destination}" does not resolve to an existing file`,
+            `${relativePath(file)}:${index + 1}: relative link "${destination}" does not resolve to an existing file or directory`,
           );
         }
       }
@@ -237,7 +263,13 @@ function checkEnvExamples(errors) {
       if (!match) return;
 
       const [, name, rawValue] = match;
-      const value = rawValue.replace(/^(['"])(.*)\1$/, "$2").trim();
+      let value = rawValue.trim();
+      if (value.startsWith("#")) {
+        value = "";
+      } else {
+        const quotedValue = value.match(/^(['"])(.*?)\1(?:\s+#.*)?$/);
+        value = quotedValue ? quotedValue[2].trim() : value.replace(/\s+#.*$/, "").trim();
+      }
       const normalizedName = name.toUpperCase().replaceAll("_", "");
 
       if (file === path.join(root, ".env.example") && name === expectedKey) {
