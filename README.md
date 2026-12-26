@@ -34,12 +34,16 @@ observation and handoff; it does not make care decisions.
 
 ### Repository implementation note
 
-The architecture above describes Ulebi's local-first system. The runnable app
-currently in this repository is an earlier prototype: its vision, speech, and
-triage paths use hosted Meta Model API services (SAM 3.1, Muse Voice Transcribe,
-Muse Spark, and gated Muse Wonder). It does not yet implement the local
-YOLO-Pose, ST-GCN++, and Whisper pipeline described above. The prototype should
-not be treated as a local-only deployment.
+The hosted website prototype at [ulebi.com](https://ulebi.com) uses simulated,
+fictional vision and voice inputs; it is not live patient monitoring. The
+YOLO-Pose, ST-GCN++, and Whisper pipeline above is the intended local design,
+not what that hosted prototype runs.
+
+The runnable app in this repository is an earlier prototype. It accepts webcam,
+video, and audio input, but sends vision and voice analysis to hosted Meta Model
+API services (SAM 3.1 and Muse Voice Transcribe, with Muse Spark and gated Muse
+Wonder for triage). It does not implement the intended local pipeline and is
+not a local-only deployment.
 
 ## Privacy and human oversight
 
@@ -59,12 +63,18 @@ configuration details, see [`docs/SELF-HOST.md`](docs/SELF-HOST.md).
 
 ```bash
 cd app
+cp .env.example .env
+# Edit .env: set PAYLOAD_SECRET and an absolute DATABASE_URL on persistent storage.
 pnpm install
+
+# The Payload migration CLI does not load .env automatically.
+set -a
+. ./.env
+set +a
 pnpm payload migrate
 pnpm dev
 ```
 
-Before the first migration, set `PAYLOAD_SECRET` and an absolute `DATABASE_URL`
-in the shell; the migration command does not load `.env` automatically. The
-development server's first admin setup is at `/admin`. The current prototype's
-model integrations use hosted Meta APIs, as noted above.
+The app's model integrations use hosted Meta APIs, as noted above. You can set
+`MODEL_API_KEY` in `.env` or configure the key from AI settings after starting
+the app. The development server's first admin setup is at `/admin`.
